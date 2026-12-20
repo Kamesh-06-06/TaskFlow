@@ -28,7 +28,7 @@ export function verifyToken(token) {
  * Build consistent httpOnly cookie options for auth tokens.
  */
 export function getAuthCookieOptions() {
-  const isProd = process.env.NODE_ENV === 'production';
+  const isProd = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
   return {
     httpOnly: true,
     secure: isProd,

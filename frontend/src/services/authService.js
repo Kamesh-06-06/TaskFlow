@@ -1,17 +1,23 @@
-import api from './api.js';
+import api, { clearAuthToken, setAuthToken } from './api.js';
 
 export async function register(payload) {
   const { data } = await api.post('/auth/register', payload);
+  setAuthToken(data.token);
   return data.user;
 }
 
 export async function login(payload) {
   const { data } = await api.post('/auth/login', payload);
+  setAuthToken(data.token);
   return data.user;
 }
 
 export async function logout() {
-  await api.post('/auth/logout');
+  try {
+    await api.post('/auth/logout');
+  } finally {
+    clearAuthToken();
+  }
 }
 
 export async function fetchMe() {

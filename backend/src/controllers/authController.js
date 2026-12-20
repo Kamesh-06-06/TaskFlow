@@ -5,7 +5,7 @@ export async function register(req, res, next) {
   try {
     const { user, token } = await authService.registerUser(req.body);
     res.cookie('token', token, getAuthCookieOptions());
-    res.status(201).json({ success: true, user });
+    res.status(201).json({ success: true, user, token });
   } catch (err) {
     next(err);
   }
@@ -15,7 +15,7 @@ export async function login(req, res, next) {
   try {
     const { user, token } = await authService.loginUser(req.body);
     res.cookie('token', token, getAuthCookieOptions());
-    res.json({ success: true, user });
+    res.json({ success: true, user, token });
   } catch (err) {
     next(err);
   }
