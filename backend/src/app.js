@@ -12,10 +12,30 @@ import { errorHandler, notFoundHandler } from './middleware/errorMiddleware.js';
 
 const app = express();
 
+app.set('trust proxy', 1);
+
+const normalizeOrigin = (url) => url.trim().replace(/\/+$/, '');
+const envOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
+const allowedOrigins = Array.from(
+  new Set([
+    ...envOrigins,
+    'http://localhost:5173',
+    'https://taskflowwebsite-black.vercel.app',
+  ])
+);
+
 app.use(helmet());
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true,
   })
 );
