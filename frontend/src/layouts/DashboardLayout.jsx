@@ -1,20 +1,35 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
 import Navbar from '../components/common/Navbar.jsx';
 import Sidebar from '../components/common/Sidebar.jsx';
 import Modal from '../components/common/Modal.jsx';
 import TaskForm from '../components/tasks/TaskForm.jsx';
 import Chatbot from '../components/chatbot/Chatbot.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 import { useTasks } from '../hooks/useTasks.js';
 
 export default function DashboardLayout() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [newTaskOpen, setNewTaskOpen] = useState(false);
   const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
   const { addTask } = useTasks();
 
+  const handleOpenNewTask = () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    setNewTaskOpen(true);
+  };
+
   const handleCreateTask = async (payload) => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
     await addTask(payload);
     setNewTaskOpen(false);
   };
@@ -26,7 +41,7 @@ export default function DashboardLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Navbar
           onMenuClick={() => setSidebarOpen(true)}
-          onNewTask={() => setNewTaskOpen(true)}
+          onNewTask={handleOpenNewTask}
           onToggleAI={() => setAiDrawerOpen((prev) => !prev)}
         />
 

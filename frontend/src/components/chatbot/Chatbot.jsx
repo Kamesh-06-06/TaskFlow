@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import * as chatbotService from '../../services/chatbotService.js';
-import { getApiErrorMessage } from '../../services/api.js';
+import { getApiErrorMessage, hasAuthToken } from '../../services/api.js';
 import { QUICK_AI_PROMPTS } from '../../utils/constants.js';
 import ChatInput from './ChatInput.jsx';
 import ChatMessage from './ChatMessage.jsx';
 import Loader from '../common/Loader.jsx';
 
 export default function Chatbot({ compact = false }) {
+  const navigate = useNavigate();
   const [messages, setMessages] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [sending, setSending] = useState(false);
@@ -15,6 +17,10 @@ export default function Chatbot({ compact = false }) {
   const bottomRef = useRef(null);
 
   useEffect(() => {
+    if (!hasAuthToken()) {
+      setLoadingHistory(false);
+      return;
+    }
     let active = true;
     (async () => {
       try {
@@ -36,6 +42,10 @@ export default function Chatbot({ compact = false }) {
   }, [messages, sending]);
 
   const handleSend = async (text) => {
+    if (!hasAuthToken()) {
+      navigate('/login');
+      return;
+    }
     setError('');
     setSending(true);
     try {

@@ -19,13 +19,13 @@ export default function AppRoutes() {
         <Route path="/register" element={<Register />} />
       </Route>
 
-      <Route element={<ProtectedRoute />}>
-        <Route element={<DashboardLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/tasks" element={<MyTasks />} />
-          <Route path="/calendar" element={<Calendar />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/ai-chat" element={<AIChat />} />
+      <Route element={<DashboardLayout />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/tasks" element={<MyTasks />} />
+        <Route path="/calendar" element={<Calendar />} />
+        <Route path="/analytics" element={<Analytics />} />
+        <Route path="/ai-chat" element={<AIChat />} />
+        <Route element={<ProtectedRoute />}>
           <Route path="/settings" element={<Settings />} />
         </Route>
       </Route>

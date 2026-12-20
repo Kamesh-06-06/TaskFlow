@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import * as taskService from '../services/taskService.js';
 import * as dashboardService from '../services/dashboardService.js';
+import { hasAuthToken } from '../services/api.js';
 import { TaskContext } from './contexts.js';
 
 const DEFAULT_FILTERS = {
@@ -12,6 +14,7 @@ const DEFAULT_FILTERS = {
 };
 
 export function TaskProvider({ children }) {
+  const navigate = useNavigate();
   const [tasks, setTasks] = useState([]);
   const [stats, setStats] = useState(null);
   const [upcomingTasks, setUpcomingTasks] = useState([]);
@@ -20,6 +23,10 @@ export function TaskProvider({ children }) {
   const [loadingStats, setLoadingStats] = useState(false);
 
   const loadTasks = useCallback(async (overrideFilters) => {
+    if (!hasAuthToken()) {
+      setTasks([]);
+      return [];
+    }
     setLoadingTasks(true);
     try {
       const activeFilters = overrideFilters ?? filters;
@@ -32,6 +39,11 @@ export function TaskProvider({ children }) {
   }, [filters]);
 
   const loadDashboard = useCallback(async () => {
+    if (!hasAuthToken()) {
+      setStats(null);
+      setUpcomingTasks([]);
+      return { stats: null, upcoming: [] };
+    }
     setLoadingStats(true);
     try {
       const [statsData, upcomingData] = await Promise.all([
@@ -47,18 +59,30 @@ export function TaskProvider({ children }) {
   }, []);
 
   const addTask = async (payload) => {
+    if (!hasAuthToken()) {
+      navigate('/login');
+      return null;
+    }
     const created = await taskService.createTask(payload);
     await Promise.all([loadTasks(), loadDashboard()]);
     return created;
   };
 
   const editTask = async (id, payload) => {
+    if (!hasAuthToken()) {
+      navigate('/login');
+      return null;
+    }
     const updated = await taskService.updateTask(id, payload);
     await Promise.all([loadTasks(), loadDashboard()]);
     return updated;
   };
 
   const removeTask = async (id) => {
+    if (!hasAuthToken()) {
+      navigate('/login');
+      return;
+    }
     await taskService.deleteTask(id);
     await Promise.all([loadTasks(), loadDashboard()]);
   };
