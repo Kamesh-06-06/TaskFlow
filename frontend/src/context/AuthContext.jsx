@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as authService from '../services/authService.js';
+import { clearAuthToken, hasAuthToken } from '../services/api.js';
 import { AuthContext } from './contexts.js';
 
 export function AuthProvider({ children }) {
@@ -7,10 +8,16 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const checkSession = useCallback(async () => {
+    if (!hasAuthToken()) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     try {
       const currentUser = await authService.fetchMe();
       setUser(currentUser);
     } catch {
+      clearAuthToken();
       setUser(null);
     } finally {
       setLoading(false);
@@ -18,12 +25,18 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    if (!hasAuthToken()) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     let active = true;
     (async () => {
       try {
         const currentUser = await authService.fetchMe();
         if (active) setUser(currentUser);
       } catch {
+        clearAuthToken();
         if (active) setUser(null);
       } finally {
         if (active) setLoading(false);

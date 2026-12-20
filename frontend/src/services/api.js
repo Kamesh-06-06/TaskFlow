@@ -23,6 +23,10 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+export function hasAuthToken() {
+  return Boolean(localStorage.getItem(TOKEN_STORAGE_KEY));
+}
+
 export function setAuthToken(token) {
   if (token) {
     localStorage.setItem(TOKEN_STORAGE_KEY, token);
